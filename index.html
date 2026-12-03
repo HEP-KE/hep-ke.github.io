@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HEP-KE</title>
+<meta name="description" content="HEP-KE builds agents and tool servers for physics research: hep-genesis-agent, a library of science servers, and a tutorial on building scientific agents.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='16.5' cy='7.5' r='3.4' fill='%23a96b0e'/%3E%3Cpath d='M14 10.5 3.5 20.5M15.5 12.5 8 19.5M12.5 9.5 6 14.5' stroke='%23a96b0e' stroke-width='1.4' stroke-linecap='round' opacity='.65'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Same design tokens as hep-genesis-releases and hep-servers ("fog and brass"). */
+:root {
+  --bg0: #e1dfd8; --bg1: #eae8e1; --bg2: #f2f0ea; --line: #c2bfb5; --line-soft: #d2cfc6;
+  --text: #26292e; --text-dim: #5d6570; --text-faint: #8b919b;
+  --accent: #a96b0e; --accent-soft: rgba(169, 107, 14, 0.12); --accent-text: #8a5709;
+  --paper: #fdfcf9;
+  --shadow: 0 1px 2px rgba(38, 41, 46, .06), 0 4px 14px rgba(38, 41, 46, .05);
+  --shadow-lg: 0 2px 4px rgba(38, 41, 46, .05), 0 18px 48px rgba(38, 41, 46, .12);
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-serif: 'STIX Two Text', 'Times New Roman', Georgia, serif;
+  --radius: 12px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { min-height: 100%; }
+body {
+  font-family: var(--font-ui); font-size: 15.5px; line-height: 1.6; color: var(--text);
+  background: var(--bg0); -webkit-font-smoothing: antialiased;
+  display: flex; flex-direction: column; min-height: 100vh;
+}
+a { color: var(--accent-text); text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding-inline: 24px; }
+@media (max-width: 480px) { .wrap { padding-inline: 16px; } }
+
+/* hero with faint particle tracks, drawn from the logo's motif */
+.hero { position: relative; padding: 96px 0 56px; overflow: hidden; }
+.tracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tracks path { fill: none; stroke: var(--accent); stroke-linecap: round; }
+.tracks .t { stroke-width: 1.1; opacity: .22; stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 2.4s ease-out forwards; }
+.tracks .t2 { animation-delay: .25s; } .tracks .t3 { animation-delay: .5s; } .tracks .t4 { animation-delay: .75s; }
+.tracks .t5 { animation-delay: 1s; } .tracks .t6 { animation-delay: 1.2s; }
+.tracks circle { fill: var(--accent); opacity: .5; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .tracks .t { animation: none; stroke-dashoffset: 0; } }
+
+.brand { position: relative; display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 13px; letter-spacing: .06em; color: var(--text-dim); }
+.brand svg { width: 28px; height: 28px; }
+h1 {
+  position: relative; font-family: var(--font-serif); font-weight: 500;
+  font-size: clamp(38px, 6vw, 64px); line-height: 1.05; letter-spacing: -.015em;
+  margin: 26px 0 18px; max-width: 14em;
+}
+h1 em { font-style: italic; color: var(--accent-text); }
+.lede { position: relative; font-size: 18px; color: var(--text-dim); max-width: 56ch; }
+
+/* three links */
+.links { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); padding-bottom: 72px; }
+.link {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  background: var(--bg1); border: 1px solid var(--line-soft); border-radius: var(--radius);
+  padding: 26px 24px 22px; box-shadow: var(--shadow); color: inherit;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+.link:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--line); background: var(--paper); }
+.link:hover .go { color: var(--accent-text); }
+.link:hover .go svg { transform: translateX(3px); }
+.num { font-family: var(--font-mono); font-size: 12px; color: var(--accent-text); letter-spacing: .05em; }
+.link h2 { font-family: var(--font-serif); font-weight: 500; font-size: 26px; line-height: 1.15; letter-spacing: -.01em; }
+.link p { color: var(--text-dim); font-size: 14.5px; flex: 1; }
+.go { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; color: var(--text-faint); border-top: 1px solid var(--line-soft); padding-top: 14px; margin-top: 6px; overflow-wrap: anywhere; }
+.go svg { width: 14px; height: 14px; flex-shrink: 0; transition: transform .18s ease; }
+
+footer { margin-top: auto; border-top: 1px solid var(--line-soft); padding: 26px 0 34px; color: var(--text-faint); font-size: 13.5px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 28px; justify-content: space-between; }
+footer a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="hero">
+    <svg class="tracks" viewBox="0 0 1200 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <circle cx="1010" cy="96" r="5"/>
+      <path class="t"  d="M1010 96 C 900 150, 820 230, 700 400"/>
+      <path class="t t2" d="M1010 96 C 950 190, 960 290, 1040 420"/>
+      <path class="t t3" d="M1010 96 C 880 110, 760 170, 610 330"/>
+      <path class="t t4" d="M1010 96 C 1080 160, 1150 170, 1220 150"/>
+      <path class="t t5" d="M1010 96 C 990 40, 1040 10, 1100 -10"/>
+      <path class="t t6" d="M1110 250 c -30 20 -40 50 -20 70 c 20 20 50 0 40 -24"/>
+    </svg>
+    <div class="wrap">
+      <span class="brand"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="16.5" cy="7.5" r="3.4" fill="#a96b0e"/><path d="M14 10.5 3.5 20.5M15.5 12.5 8 19.5M12.5 9.5 6 14.5" stroke="#a96b0e" stroke-width="1.4" stroke-linecap="round" opacity=".65"/></svg>HEP-KE</span>
+      <h1>Agents and tools for <em>physics research</em>.</h1>
+      <p class="lede">An agent that runs physics analyses, the science servers it works with, and a tutorial on building your own. Everything runs on a laptop or on DOE supercomputers.</p>
+    </div>
+  </div>
+
+  <div class="wrap links">
+    <a class="link" href="https://hep-ke.github.io/hep-genesis-releases/">
+      <span class="num">01 · Agent</span>
+      <h2>hep-genesis-agent</h2>
+      <p>A desktop app and command-line client. It plans an analysis, calls tools, and writes up the results. Compute runs locally or on ALCF and NERSC.</p>
+      <span class="go">hep-genesis-releases<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="link" href="https://hep-ke.github.io/hep-servers/">
+      <span class="num">02 · Servers</span>
+      <h2>Science servers</h2>
+      <p>Datasets, analysis codes and emulators for cosmology, particle physics and nuclear physics. Each server comes with skills and works with any agent client.</p>
+      <span class="go">hep-servers<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="link" href="https://hep-ke.github.io/multiagent-client-demo/#cover">
+      <span class="num">03 · Tutorial</span>
+      <h2>Building scientific agents</h2>
+      <p>A walkthrough: wrap your science code as a server, give it skills, and connect it to an agent.</p>
+      <span class="go">multiagent-client-demo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>HEP-KE</span>
+    <a href="https://github.com/HEP-KE">github.com/HEP-KE</a>
+  </div>
+</footer>
+
+</body>
+</html>
